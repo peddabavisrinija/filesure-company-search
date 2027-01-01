@@ -1,8 +1,10 @@
 import { useEffect, useMemo, useState } from "react";
 import Papa from "papaparse";
 import Fuse from "fuse.js";
-import { Search, Building2, MapPin, CalendarDays, X, ArrowUpRight, SlidersHorizontal, ShieldCheck, FileSearch, RotateCcw } from "lucide-react";
+import { Search, Building2, MapPin, CalendarDays, X, ArrowUpRight, SlidersHorizontal, ShieldCheck, FileSearch, RotateCcw, ChevronLeft, ChevronRight } from "lucide-react";
 import "./App.css";
+
+const PAGE_SIZE = 10;
 
 const money = (value) => {
   const number = Number(value);
@@ -29,6 +31,7 @@ function App() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
   const [showFilters, setShowFilters] = useState(false);
+  const [page, setPage] = useState(1);
 
   useEffect(() => {
     fetch("/companies.csv")
@@ -47,12 +50,10 @@ function App() {
       });
   }, []);
 
-  const states = useMemo(
-    () => ["All States", ...new Set(companies.map((c) => c.state).filter(Boolean)).values()].sort((a, b) =>
-      a === "All States" ? -1 : b === "All States" ? 1 : a.localeCompare(b)
-    ),
-    [companies]
-  );
+  const states = useMemo(() => {
+    const uniqueStates = [...new Set(companies.map((c) => c.state).filter(Boolean))];
+    return ["All States", ...uniqueStates.sort((a, b) => a.localeCompare(b))];
+  }, [companies]);
 
   const fuse = useMemo(() => new Fuse(companies, {
     keys: [
@@ -61,7 +62,7 @@ function App() {
       { name: "old_name", weight: 0.85 },
       { name: "state", weight: 0.2 }
     ],
-    threshold: 0.38,
+    threshold: 0.4,
     ignoreLocation: true,
     minMatchCharLength: 2,
     includeScore: true
@@ -81,13 +82,21 @@ function App() {
     return matches;
   }, [query, fuse, companies, stateFilter, statusFilter]);
 
+  useEffect(() => {
+    setPage(1);
+  }, [query, stateFilter, statusFilter]);
+
+  const totalPages = Math.max(1, Math.ceil(results.length / PAGE_SIZE));
+  const visibleResults = results.slice((page - 1) * PAGE_SIZE, page * PAGE_SIZE);
+
   const reset = () => {
     setQuery("");
     setStateFilter("All States");
     setStatusFilter("All Statuses");
+    setPage(1);
   };
 
-  const examples = ["Bluepeak", "Kaveriya", "U63241UP2023PTC100000"];
+  const examples = ["Bluepeak", "Kaveriya", "Everline Foods"];
 
   return (
     <div className="app-shell">
@@ -172,31 +181,57 @@ function App() {
           {error && <div className="empty-state"><FileSearch size={30} /><h3>Unable to load records</h3><p>{error}</p></div>}
 
           {!loading && !error && results.length > 0 && (
-            <div className="company-list">
-              {results.slice(0, 50).map((company, index) => (
-                <article className="company-card" key={company.company_number}>
-                  <div className="company-symbol"><Building2 size={20} /></div>
-                  <div className="company-main">
-                    <div className="company-title-row">
-                      <h3>{company.name}</h3>
-                      <span className={`status-badge ${statusClass(company.status)}`}><i />{company.status}</span>
+            <>
+              <div className="company-list">
+                {visibleResults.map((company) => (
+                  <article className="company-card" key={company.company_number}>
+                    <div className="company-symbol"><Building2 size={20} /></div>
+                    <div className="company-main">
+                      <div className="company-title-row">
+                        <h3>{company.name}</h3>
+                        <span className={`status-badge ${statusClass(company.status)}`}><i />{company.status}</span>
+                      </div>
+                      <div className="company-meta">
+                        <span><span className="meta-label">CIN</span> {company.company_number}</span>
+                        <span><MapPin size={13} /> {company.state}</span>
+                        <span><CalendarDays size={13} /> {company.incorporated || "Date unavailable"}</span>
+                      </div>
+                      {company.old_name && <div className="old-name">Previously known as: <strong>{company.old_name}</strong></div>}
                     </div>
-                    <div className="company-meta">
-                      <span><span className="meta-label">CIN</span> {company.company_number}</span>
-                      <span><MapPin size={13} /> {company.state}</span>
-                      <span><CalendarDays size={13} /> {company.incorporated || "Date unavailable"}</span>
-                    </div>
-                    {company.old_name && <div className="old-name">Previously known as: <strong>{company.old_name}</strong></div>}
-                  </div>
-                  <button className="view-button" onClick={() => setSelected(company)} aria-label={`View ${company.name}`}>
-                    <span>View details</span><ArrowUpRight size={17} />
+                    <button className="view-button" onClick={() => setSelected(company)} aria-label={`View ${company.name}`}>
+                      <span>View details</span><ArrowUpRight size={17} />
+                    </button>
+                  </article>
+                ))}
+              </div>
+
+              {totalPages > 1 && (
+                <nav className="pagination" aria-label="Company result pages">
+                  <button className="page-arrow" disabled={page === 1} onClick={() => setPage((p) => p - 1)}>
+                    <ChevronLeft size={16} /> Previous
                   </button>
-                </article>
-              ))}
-              {results.length > 50 && (
-                <p className="more-results">Showing 50 of {results.length.toLocaleString("en-IN")} matches. Refine your search to narrow the results.</p>
+                  <div className="page-numbers">
+                    {Array.from({ length: totalPages }, (_, i) => i + 1)
+                      .filter((p) => p === 1 || p === totalPages || Math.abs(p - page) <= 1)
+                      .reduce((items, p, i, arr) => {
+                        if (i > 0 && p - arr[i - 1] > 1) items.push("...");
+                        items.push(p);
+                        return items;
+                      }, [])
+                      .map((p, i) => p === "..." 
+                        ? <span className="page-ellipsis" key={`ellipsis-${i}`}>...</span>
+                        : <button key={p} className={`page-number ${page === p ? "current" : ""}`} onClick={() => setPage(p)}>{p}</button>
+                      )}
+                  </div>
+                  <button className="page-arrow" disabled={page === totalPages} onClick={() => setPage((p) => p + 1)}>
+                    Next <ChevronRight size={16} />
+                  </button>
+                </nav>
               )}
-            </div>
+              <p className="page-summary">
+                Showing {(page - 1) * PAGE_SIZE + 1}–{Math.min(page * PAGE_SIZE, results.length)} of {results.length.toLocaleString("en-IN")} companies
+              </p>
+            </>
           )}
 
           {!loading && !error && results.length === 0 && (
@@ -212,7 +247,7 @@ function App() {
 
       <footer className="footer">
         <a className="footer-brand" href="#">filesure<span>.</span></a>
-        <p>Company search experience � Assessment dataset</p>
+        <p>Company search experience · Assessment dataset</p>
         <span className="footer-note">Built for clarity and discovery</span>
       </footer>
 
