@@ -98,6 +98,13 @@ function App() {
 
   const examples = ["Bluepeak", "Kaveriya", "Everline Foods"];
 
+  useEffect(() => {
+    if (!selected) return;
+    const onKey = (e) => e.key === 'Escape' && setSelected(null);
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [selected]);
+
   return (
     <div className="app-shell">
       <header className="topbar">
@@ -229,7 +236,7 @@ function App() {
                 </nav>
               )}
               <p className="page-summary">
-                Showing {(page - 1) * PAGE_SIZE + 1}–{Math.min(page * PAGE_SIZE, results.length)} of {results.length.toLocaleString("en-IN")} companies
+                Showing {(page - 1) * PAGE_SIZE + 1}â€“{Math.min(page * PAGE_SIZE, results.length)} of {results.length.toLocaleString("en-IN")} companies
               </p>
             </>
           )}
@@ -247,16 +254,16 @@ function App() {
 
       <footer className="footer">
         <a className="footer-brand" href="#">filesure<span>.</span></a>
-        <p>Company search experience · Assessment dataset</p>
+        <p>Company search experience Â· Assessment dataset</p>
         <span className="footer-note">Built for clarity and discovery</span>
       </footer>
 
       {selected && (
         <div className="modal-backdrop" onClick={() => setSelected(null)}>
-          <section className="details-modal" onClick={(e) => e.stopPropagation()}>
+          <section className="details-modal" role="dialog" aria-modal="true" aria-label={selected.name} onClick={(e) => e.stopPropagation()}>
             <div className="modal-top">
               <div className="modal-icon"><Building2 size={23} /></div>
-              <button className="modal-close" onClick={() => setSelected(null)} aria-label="Close"><X size={20} /></button>
+              <button className="modal-close" autoFocus onClick={() => setSelected(null)} aria-label="Close"><X size={20} /></button>
             </div>
             <div className="modal-eyebrow">COMPANY RECORD</div>
             <h2>{selected.name}</h2>

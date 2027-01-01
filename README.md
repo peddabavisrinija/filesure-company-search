@@ -1,210 +1,107 @@
-﻿# FileSure - Company Search
+# FileSure - Company Search
 
-
-
-A responsive company search application that helps users identify Indian companies using registered names, previous names, and Corporate Identification Numbers (CIN).
-
-
+FileSure is a company search application that helps users find information about Indian companies using their registered names previous names and company identification numbers.
 
 **Live Demo:** https://filesure-company-search-ebon.vercel.app/
 
-
-
 **GitHub:** https://github.com/peddabavisrinija/filesure-company-search
-
-
 
 ## Features
 
-
-
-- Search by registered company name.
-
-- Search by previous company name.
-
-- Search using CIN / company number.
-
-- Typo-tolerant fuzzy search.
-
-- Filter companies by state and status.
-
-- Paginated results with 10 companies per page.
-
-- View detailed company information.
-
-- Helpful no-results feedback.
-
-- Responsive user interface.
-
-
+- Search companies by registered name previous name and CIN.
+- Fuzzy search to handle small spelling mistakes.
+- Search using state information.
+- Filter companies by state and company status.
+- Display company information in individual result cards.
+- View detailed company information in a popup.
+- Pagination with 10 companies per page.
+- Responsive design for desktop and mobile devices.
+- Loading and error messages.
+- Helpful message when no matching companies are found.
 
 ## Tech Stack
 
-
-
 - React
-
 - JavaScript
-
 - Vite
-
 - Fuse.js
-
 - PapaParse
-
 - Lucide React
-
 - CSS
-
 - Vercel
-
-
 
 ## Dataset
 
+The application uses a CSV dataset containing 600 fictional Indian company records stored in `public/companies.csv`.
 
+The dataset includes:
 
-The application uses 600 fictional Indian company records stored in `public/companies.csv`.
+- Company Number
+- Registered Name
+- Previous Name
+- State
+- Incorporation Date
+- Company Status
+- Paid-up Capital
 
+## How Search Works
 
+Fuse.js is used to perform fuzzy searches across multiple company fields.
 
-Each record contains company number, registered name, previous name, state, incorporation date, company status, and paid-up capital.
+The search configuration gives different weights to each field:
 
+- Company Number: 1.0
+- Registered Name: 0.9
+- Previous Name: 0.85
+- State: 0.2
 
-
-## How It Works
-
-
-
-1. The application loads the CSV dataset.
-
-2. PapaParse converts records into JavaScript objects.
-
-3. Fuse.js indexes company numbers, registered names, previous names, and state.
-
-4. Search queries are matched using fuzzy search.
-
-5. State and status filters narrow down the results.
-
-6. Results are displayed in pages of 10 companies.
-
-7. Selecting a company displays its detailed information.
-
-
-
-## Search Design Decisions
-
-
-
-- Fuzzy search supports minor spelling mistakes.
-
-- Previous names allow users to find companies using former identities.
-
-- CIN search supports direct company identification.
-
-- State and status filters make results easier to narrow down.
-
-- Pagination keeps large result sets manageable.
-
-- Company details help distinguish companies with similar names.
-
-
-
-## Getting Started
-
-
-
-### Prerequisites
-
-
-
-- Node.js
-
-- npm
-
-
-
-### Installation
-
-
-
-Clone the repository:
-
-
-
-```bash
-
-git clone https://github.com/peddabavisrinija/filesure-company-search.git
-
-cd filesure-company-search
-
-npm install
-
-npm run dev
-
-```
-
-
-
-### Production Build
-
-
-
-```bash
-
-npm run build
-
-```
-
-
+The search threshold is set to 0.4 to balance matching accuracy and flexibility.
 
 ## Project Structure
 
-
-
 - `public/companies.csv` - Company dataset
-
-- `src/App.jsx` - Main application
-
+- `src/App.jsx` - Main application and search functionality
 - `src/App.css` - Application styling
-
+- `src/index.css` - Global styling
 - `src/main.jsx` - React entry point
+- `index.html` - Application HTML entry point
 
-- `src/index.css` - Global styles
+## Getting Started
 
+### Prerequisites
 
+- Node.js
+- npm
+
+### Installation
+
+Clone the repository:
+
+```bash
+git clone https://github.com/peddabavisrinija/filesure-company-search.git
+cd filesure-company-search
+npm install
+npm run dev
+```
+
+Open the local URL displayed in the terminal.
+
+### Production Build
+
+```bash
+npm run build
+```
 
 ## Deployment
 
-
-
-The application is deployed on Vercel and connected to GitHub for automatic deployments.
-
-
+The application is deployed using Vercel and connected to GitHub.
 
 **Live Application:** https://filesure-company-search-ebon.vercel.app/
 
+## Limitations and Future Improvements
 
-
-## Future Improvements
-
-
-
-- Add sorting options.
-
-- Improve search ranking.
-
-- Add export functionality.
-
-- Optimize search for larger datasets.
-
-
-
----
-
-
-
-Built as part of the FileSure company search assignment.
-
-
-
+- Fuzzy search may return loosely related results for some queries.
+- Shortening the search results to more relevant matches can improve accuracy.
+- Normalizing company name variations such as Pvt and Private can improve matching.
+- Automated search tests can help verify different search cases.
+- Server-side search can be considered for larger datasets.
